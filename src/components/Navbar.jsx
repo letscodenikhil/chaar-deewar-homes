@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { NavLink, Link, useNavigate } from 'react-router-dom';
-import { Menu, X, Phone, ShieldCheck, LogOut } from 'lucide-react';
+import { Menu, X, Phone, ShieldCheck, LogOut, Heart } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useSaved } from '../context/SavedContext.jsx';
 
 export default function Navbar({ onOpenInquiry, onOpenLogin }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const { user, logout } = useAuth();
+  const { count: savedCount } = useSaved();
   const navigate = useNavigate();
 
   const closeMenu = () => setMenuOpen(false);
@@ -44,6 +46,14 @@ export default function Navbar({ onOpenInquiry, onOpenLogin }) {
                 About &amp; Contact
               </NavLink>
             </li>
+            {savedCount > 0 && (
+              <li>
+                <Link to="/listings?saved=true" className="nav-link nav-link--saved">
+                  <Heart size={14} fill="currentColor" aria-hidden="true" />
+                  Saved ({savedCount})
+                </Link>
+              </li>
+            )}
             {user && (
               <li>
                 <NavLink to="/admin" className="nav-link">
@@ -76,7 +86,7 @@ export default function Navbar({ onOpenInquiry, onOpenLogin }) {
               onClick={onOpenLogin}
             >
               <ShieldCheck size={15} aria-hidden="true" />
-              Broker Login
+              Broker Console
             </button>
           )}
 
@@ -109,12 +119,18 @@ export default function Navbar({ onOpenInquiry, onOpenLogin }) {
           <NavLink to="/listings" className="btn btn--ghost" onClick={closeMenu}>
             Properties
           </NavLink>
+          {savedCount > 0 && (
+            <Link to="/listings?saved=true" className="btn btn--ghost" onClick={closeMenu}>
+              <Heart size={16} fill="#b46532" color="#b46532" aria-hidden="true" />
+              Saved Shortlist ({savedCount})
+            </Link>
+          )}
           <NavLink to="/about" className="btn btn--ghost" onClick={closeMenu}>
             About &amp; Contact
           </NavLink>
           {user && (
             <NavLink to="/admin" className="btn btn--ghost" onClick={closeMenu}>
-              Admin Dashboard
+              Broker Dashboard
             </NavLink>
           )}
           <a href="tel:+919811045210" className="btn btn--ghost tabular" onClick={closeMenu}>
@@ -136,7 +152,7 @@ export default function Navbar({ onOpenInquiry, onOpenLogin }) {
               }}
             >
               <ShieldCheck size={16} aria-hidden="true" />
-              Broker Login
+              Broker Console
             </button>
           )}
           <button

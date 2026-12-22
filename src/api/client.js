@@ -1,4 +1,18 @@
+import { demoApi } from '../data/demoStore.js';
+
 const TOKEN_KEY = 'nikhil_estates_token';
+
+/**
+ * Standalone Demo Mode is enabled by default whenever no backend URL is configured,
+ * so the frontend can be deployed independently on Vercel, Netlify, or GitHub Pages.
+ *
+ * To connect to the live Express + MongoDB Atlas backend later, set:
+ *   VITE_API_URL=https://your-backend-host.com/api
+ * (or VITE_USE_BACKEND=true in local dev with Vite proxy).
+ */
+const API_BASE = import.meta.env.VITE_API_URL || '';
+export const IS_DEMO_MODE =
+  !API_BASE && import.meta.env.VITE_USE_BACKEND !== 'true';
 
 export function getStoredToken() {
   try {
@@ -19,6 +33,7 @@ export function setStoredToken(token) {
 
 async function request(path, options = {}) {
   const token = getStoredToken();
+  const base = API_BASE ? API_BASE.replace(/\/$/, '') : '/api';
   const headers = {
     'Content-Type': 'application/json',
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -27,14 +42,12 @@ async function request(path, options = {}) {
 
   let response;
   try {
-    response = await fetch(`/api${path}`, {
+    response = await fetch(`${base}${path}`, {
       ...options,
       headers,
     });
   } catch {
-    const err = new Error(
-      'Unable to reach the server. Please ensure the backend API is running and connected to MongoDB Atlas.'
-    );
+    const err = new Error('Unable to reach the server. Please check your connection and try again.');
     err.status = 0;
     throw err;
   }
@@ -52,10 +65,9 @@ async function request(path, options = {}) {
   return data;
 }
 
-export const api = {
+const remoteApi = {
   health: () => request('/health'),
 
-  // Properties
   getProperties: (params = {}) => {
     const qs = new URLSearchParams();
     Object.entries(params).forEach(([k, v]) => {
@@ -75,7 +87,6 @@ export const api = {
   deleteProperty: (id) =>
     request(`/properties/${id}`, { method: 'DELETE' }),
 
-  // Inquiries
   submitInquiry: (payload) =>
     request('/inquiries', { method: 'POST', body: JSON.stringify(payload) }),
   getInquiries: (status) =>
@@ -85,8 +96,9 @@ export const api = {
   deleteInquiry: (id) =>
     request(`/inquiries/${id}`, { method: 'DELETE' }),
 
-  // Auth
   login: (credentials) =>
     request('/auth/login', { method: 'POST', body: JSON.stringify(credentials) }),
   me: () => request('/auth/me'),
 };
+
+export const api = IS_DEMO_MODE ? demoApi : remoteApi;

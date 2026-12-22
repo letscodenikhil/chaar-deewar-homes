@@ -141,7 +141,7 @@ export default function AdminPropertyModal({ open, editing, onClose, onSaved }) 
           <h1 id="admin-prop-modal-title">
             {editing ? 'Edit Property Listing' : 'Add New Property'}
           </h1>
-          <p>Changes save directly to your MongoDB Atlas collection.</p>
+          <p>Changes appear immediately across the website listings.</p>
         </div>
         <button
           type="button"

@@ -1,7 +1,10 @@
-import { MapPin, BedDouble, Bath, Maximize2, ArrowUpRight } from 'lucide-react';
+import { MapPin, BedDouble, Bath, Maximize2, ArrowUpRight, Heart } from 'lucide-react';
 import { formatPriceINR, formatArea, STATUS_LABELS } from '../utils/format.js';
+import { useSaved } from '../context/SavedContext.jsx';
 
 export default function PropertyCard({ property, onSelect, onInquire }) {
+  const { isSaved, toggleSaved } = useSaved();
+  const saved = isSaved(property._id);
   const coverImage = property.images?.[0] || '/images/prop-apartment.jpg';
   const statusLabel = STATUS_LABELS[property.status] || property.status;
 
@@ -17,12 +20,23 @@ export default function PropertyCard({ property, onSelect, onInquire }) {
           loading="lazy"
         />
         <div className="property-card__badges">
-          <span className={`badge ${property.purpose === 'sale' ? 'badge--dark' : 'badge--accent'}`}>
-            {property.purpose === 'sale' ? 'For Sale' : 'For Rent'}
-          </span>
-          <span className={`badge badge--${property.status || 'available'}`}>
-            {statusLabel}
-          </span>
+          <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
+            <span className={`badge ${property.purpose === 'sale' ? 'badge--dark' : 'badge--accent'}`}>
+              {property.purpose === 'sale' ? 'For Sale' : 'For Rent'}
+            </span>
+            <span className={`badge badge--${property.status || 'available'}`}>
+              {statusLabel}
+            </span>
+          </div>
+          <button
+            type="button"
+            className={`save-btn ${saved ? 'saved' : ''}`}
+            aria-label={saved ? `Remove ${property.title} from shortlist` : `Save ${property.title} to shortlist`}
+            aria-pressed={saved}
+            onClick={() => toggleSaved(property._id)}
+          >
+            <Heart size={16} fill={saved ? 'currentColor' : 'none'} aria-hidden="true" />
+          </button>
         </div>
       </div>
 

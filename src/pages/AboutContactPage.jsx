@@ -169,7 +169,7 @@ export default function AboutContactPage() {
           <div className="info-card">
             <h2 style={{ fontSize: '2.1rem' }}>Send an Inquiry</h2>
             <p style={{ color: 'var(--ink-muted)', marginBlockStart: '0.35rem', marginBlockEnd: '1.25rem' }}>
-              Saved directly to Nikhil’s client leads dashboard in MongoDB Atlas.
+              Share your requirement and Nikhil will respond within 2 business hours.
             </p>
 
             {feedback && (

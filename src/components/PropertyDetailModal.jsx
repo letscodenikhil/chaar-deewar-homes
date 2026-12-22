@@ -11,13 +11,18 @@ import {
   BedDouble,
   Bath,
   Maximize2,
+  Heart,
+  MessageCircle,
 } from 'lucide-react';
 import { api } from '../api/client.js';
 import { attachLightDismissFallback } from '../utils/dialogFallback.js';
 import { formatPriceINR, formatArea, STATUS_LABELS } from '../utils/format.js';
+import { useSaved } from '../context/SavedContext.jsx';
+import EmiCalculator from './EmiCalculator.jsx';
 
 export default function PropertyDetailModal({ property, onClose }) {
   const dialogRef = useRef(null);
+  const { isSaved, toggleSaved } = useSaved();
   const [activeImage, setActiveImage] = useState(0);
   const [details, setDetails] = useState(property);
   const [form, setForm] = useState({
@@ -124,14 +129,25 @@ export default function PropertyDetailModal({ property, onClose }) {
                 {details.address}
               </p>
             </div>
-            <button
-              type="button"
-              className="icon-btn"
-              aria-label="Close property details"
-              onClick={() => dialogRef.current?.close()}
-            >
-              <X size={18} aria-hidden="true" />
-            </button>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <button
+                type="button"
+                className={`icon-btn ${isSaved(details._id) ? 'save-btn--inline-active' : ''}`}
+                aria-label={isSaved(details._id) ? 'Remove from shortlist' : 'Save to shortlist'}
+                aria-pressed={isSaved(details._id)}
+                onClick={() => toggleSaved(details._id)}
+              >
+                <Heart size={18} fill={isSaved(details._id) ? 'currentColor' : 'none'} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className="icon-btn"
+                aria-label="Close property details"
+                onClick={() => dialogRef.current?.close()}
+              >
+                <X size={18} aria-hidden="true" />
+              </button>
+            </div>
           </div>
 
           <div className="modal__body">
@@ -250,6 +266,10 @@ export default function PropertyDetailModal({ property, onClose }) {
                     Possession: <strong>{details.possession || 'Ready to Move'}</strong>
                   </span>
                 </div>
+
+                {details.purpose === 'sale' && details.price > 0 && (
+                  <EmiCalculator price={details.price} />
+                )}
               </div>
 
               <div>
@@ -276,14 +296,26 @@ export default function PropertyDetailModal({ property, onClose }) {
                     </div>
                   </div>
 
-                  <a
-                    href="tel:+919811045210"
-                    className="btn btn--outline btn--sm tabular"
-                    style={{ inlineSize: '100%', marginBlockEnd: '1rem' }}
-                  >
-                    <Phone size={15} aria-hidden="true" />
-                    Call +91 98110 45210
-                  </a>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem', marginBlockEnd: '1rem' }}>
+                    <a
+                      href="tel:+919811045210"
+                      className="btn btn--outline btn--sm tabular"
+                      style={{ inlineSize: '100%' }}
+                    >
+                      <Phone size={15} aria-hidden="true" />
+                      Call Now
+                    </a>
+                    <a
+                      href={`https://wa.me/919811045210?text=${encodeURIComponent(`Hi Nikhil, I'm interested in "${details.title}" (${details.locality}, ${details.city}).`)}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="btn btn--whatsapp btn--sm"
+                      style={{ inlineSize: '100%' }}
+                    >
+                      <MessageCircle size={15} aria-hidden="true" />
+                      WhatsApp
+                    </a>
+                  </div>
 
                   <h2 style={{ fontSize: '1.35rem', marginBlockEnd: '0.75rem' }}>
                     Schedule a Private Visit

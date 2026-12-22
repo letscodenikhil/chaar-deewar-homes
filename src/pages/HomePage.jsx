@@ -9,7 +9,6 @@ import {
   FileCheck2,
   CheckCircle2,
   Phone,
-  Database,
 } from 'lucide-react';
 import { api } from '../api/client.js';
 import PropertyCard from '../components/PropertyCard.jsx';
@@ -226,20 +225,13 @@ export default function HomePage({ onSelectProperty, onOpenInquiry }) {
             </div>
           ) : error ? (
             <div className="empty-state" role="status">
-              <Database size={32} color="#b46532" style={{ marginInline: 'auto', marginBlockEnd: '0.75rem' }} aria-hidden="true" />
-              <h3>Connect MongoDB Atlas to load live listings</h3>
-              <p style={{ maxInlineSize: '36rem', marginInline: 'auto', marginBlockEnd: '1rem' }}>
-                {error}
-              </p>
-              <p style={{ fontSize: '0.86rem' }}>
-                Add your Atlas connection string to <code>server/.env</code>, run{' '}
-                <code>npm run seed</code>, and start the API with <code>npm run dev</code>.
-              </p>
+              <h3>Unable to load properties</h3>
+              <p style={{ maxInlineSize: '36rem', marginInline: 'auto' }}>{error}</p>
             </div>
           ) : featured.length === 0 ? (
             <div className="empty-state">
               <h3>No featured listings yet</h3>
-              <p>Run <code>npm run seed</code> or add a featured listing from the Broker Dashboard.</p>
+              <p>Add a featured listing from the Broker Console.</p>
             </div>
           ) : (
             <div className="property-grid">

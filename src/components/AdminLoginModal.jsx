@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { X, Eye, EyeOff, ShieldCheck } from 'lucide-react';
+import { X, Eye, EyeOff, ShieldCheck, ArrowRight } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
+import { IS_DEMO_MODE } from '../api/client.js';
 import { attachLightDismissFallback } from '../utils/dialogFallback.js';
 
 export default function AdminLoginModal({ open, onClose }) {
@@ -135,9 +136,35 @@ export default function AdminLoginModal({ open, onClose }) {
             {submitting ? 'Signing in…' : 'Sign In'}
           </button>
 
-          <p className="field__hint" style={{ textAlign: 'center' }}>
-            Broker credentials are created in MongoDB Atlas via <code>npm run seed</code>.
-          </p>
+          {IS_DEMO_MODE && (
+            <>
+              <div className="divider-label">or preview instantly</div>
+              <button
+                type="button"
+                className="btn btn--accent"
+                disabled={submitting}
+                onClick={async () => {
+                  setSubmitting(true);
+                  setError('');
+                  try {
+                    await login('admin@nikhilestates.in', 'Demo@2026');
+                    dialogRef.current?.close();
+                    navigate('/admin');
+                  } catch (err) {
+                    setError(err.message);
+                  } finally {
+                    setSubmitting(false);
+                  }
+                }}
+              >
+                Enter Demo Dashboard
+                <ArrowRight size={16} aria-hidden="true" />
+              </button>
+              <p className="field__hint" style={{ textAlign: 'center' }}>
+                Interactive demo mode — add listings, update leads, and test edits directly in your browser.
+              </p>
+            </>
+          )}
         </form>
       </div>
     </dialog>

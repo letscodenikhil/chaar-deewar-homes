@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Plus, Pencil, Trash2, Building2, MailOpen, Eye, CheckCircle2 } from 'lucide-react';
-import { api } from '../api/client.js';
+import { Plus, Pencil, Trash2, Building2, MailOpen, Eye, CheckCircle2, RotateCcw } from 'lucide-react';
+import { api, IS_DEMO_MODE } from '../api/client.js';
+import { resetDemoData } from '../data/demoStore.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import AdminPropertyModal from '../components/AdminPropertyModal.jsx';
 import {
@@ -54,7 +55,7 @@ export default function AdminPage() {
   }, [loadAll]);
 
   const handleDeleteProperty = async (prop) => {
-    if (!window.confirm(`Delete "${prop.title}" permanently from MongoDB Atlas?`)) return;
+    if (!window.confirm(`Delete "${prop.title}"?`)) return;
     try {
       await api.deleteProperty(prop._id);
       setProperties((prev) => prev.filter((p) => p._id !== prop._id));
@@ -95,7 +96,7 @@ export default function AdminPage() {
       showToast('Property listing updated.');
     } else {
       setProperties((prev) => [savedProp, ...prev]);
-      showToast('New property published to MongoDB Atlas.');
+      showToast('New property published.');
     }
     api.getStats().then((r) => setStats(r.stats)).catch(() => {});
   };
@@ -109,22 +110,49 @@ export default function AdminPage() {
             <h1>Welcome back, {user?.name || 'Nikhil'}</h1>
             <p>Manage live property listings, availability statuses, and incoming client leads.</p>
           </div>
-          <button
-            type="button"
-            className="btn btn--accent"
-            onClick={() => {
-              setEditingProperty(null);
-              setEditorOpen(true);
-            }}
-          >
-            <Plus size={17} aria-hidden="true" />
-            Add Property
-          </button>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem' }}>
+            {IS_DEMO_MODE && (
+              <button
+                type="button"
+                className="btn btn--outline-light"
+                onClick={() => {
+                  if (!window.confirm('Reset listings and leads back to the default demo dataset?')) return;
+                  resetDemoData();
+                  loadAll();
+                  showToast('Demo data restored to defaults.');
+                }}
+              >
+                <RotateCcw size={16} aria-hidden="true" />
+                Reset Demo Data
+              </button>
+            )}
+            <button
+              type="button"
+              className="btn btn--accent"
+              onClick={() => {
+                setEditingProperty(null);
+                setEditorOpen(true);
+              }}
+            >
+              <Plus size={17} aria-hidden="true" />
+              Add Property
+            </button>
+          </div>
         </div>
       </section>
 
       <section className="section">
         <div className="container">
+          {IS_DEMO_MODE && (
+            <div className="alert alert--info" style={{ marginBlockEnd: '1.25rem' }}>
+              <span>
+                <strong>Interactive Demo Mode:</strong> All additions, edits, new inquiries, and
+                lead status updates are saved in your browser session so you can freely explore
+                the broker workflow without a backend server.
+              </span>
+            </div>
+          )}
+
           {toast && (
             <div role="status" aria-live="polite" className="alert alert--success" style={{ marginBlockEnd: '1.25rem' }}>
               <CheckCircle2 size={18} aria-hidden="true" />
@@ -198,7 +226,7 @@ export default function AdminPage() {
 
           {loading ? (
             <div className="empty-state">
-              <p>Loading data from MongoDB Atlas…</p>
+              <p>Loading dashboard data…</p>
             </div>
           ) : tab === 'properties' ? (
             <div className="table-wrap">

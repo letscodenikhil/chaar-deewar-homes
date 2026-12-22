@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { MessageCircle } from 'lucide-react';
 import Navbar from './components/Navbar.jsx';
 import Footer from './components/Footer.jsx';
 import PropertyDetailModal from './components/PropertyDetailModal.jsx';
@@ -108,6 +109,17 @@ export default function App() {
         open={loginOpen}
         onClose={() => setLoginOpen(false)}
       />
+
+      <a
+        href="https://wa.me/919811045210?text=Hi%20Nikhil%2C%20I%27d%20like%20to%20discuss%20a%20property."
+        target="_blank"
+        rel="noreferrer"
+        className="whatsapp-fab"
+        aria-label="Chat with Nikhil on WhatsApp"
+      >
+        <MessageCircle size={22} aria-hidden="true" />
+        <span className="whatsapp-fab__label">WhatsApp</span>
+      </a>
     </>
   );
 }

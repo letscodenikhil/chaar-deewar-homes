@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Search, RotateCcw, Database } from 'lucide-react';
+import { Search, RotateCcw, Heart } from 'lucide-react';
 import { api } from '../api/client.js';
+import { useSaved } from '../context/SavedContext.jsx';
 import PropertyCard from '../components/PropertyCard.jsx';
 import { PROPERTY_TYPES } from '../utils/format.js';
 
 export default function ListingsPage({ onSelectProperty, onOpenInquiry }) {
   const [searchParams, setSearchParams] = useSearchParams();
+  const { savedIds, count: savedCount } = useSaved();
+  const showingSaved = searchParams.get('saved') === 'true';
 
   const [filters, setFilters] = useState({
     q: searchParams.get('q') || '',
@@ -37,6 +40,16 @@ export default function ListingsPage({ onSelectProperty, onOpenInquiry }) {
       limit: 12,
     };
 
+    if (showingSaved) {
+      if (savedIds.length === 0) {
+        setItems([]);
+        setPagination({ total: 0, page: 1, pages: 1 });
+        setLoading(false);
+        return;
+      }
+      params.ids = savedIds.join(',');
+    }
+
     api
       .getProperties(params)
       .then((res) => {
@@ -57,7 +70,7 @@ export default function ListingsPage({ onSelectProperty, onOpenInquiry }) {
     return () => {
       cancelled = true;
     };
-  }, [searchParams]);
+  }, [searchParams, showingSaved, savedIds]);
 
   const applyFilters = (next) => {
     const params = new URLSearchParams();
@@ -93,8 +106,8 @@ export default function ListingsPage({ onSelectProperty, onOpenInquiry }) {
           <span className="eyebrow eyebrow--light">Verified Portfolio</span>
           <h1>Explore All Properties</h1>
           <p>
-            Search live listings synced with MongoDB Atlas. Filter by city, intent, property type,
-            or bedrooms and book a direct site visit with Nikhil.
+            Browse curated residences, commercial spaces, and freehold plots. Filter by city,
+            intent, property type, or shortlist your favorites for comparison.
           </p>
         </div>
       </section>
@@ -204,12 +217,29 @@ export default function ListingsPage({ onSelectProperty, onOpenInquiry }) {
                 <button
                   key={opt.value}
                   type="button"
-                  className={`pill ${filters.purpose === opt.value ? 'active' : ''}`}
+                  className={`pill ${!showingSaved && filters.purpose === opt.value ? 'active' : ''}`}
                   onClick={() => changePurposePill(opt.value)}
                 >
                   {opt.label}
                 </button>
               ))}
+              <button
+                type="button"
+                className={`pill ${showingSaved ? 'active' : ''}`}
+                onClick={() => {
+                  const next = new URLSearchParams();
+                  if (!showingSaved) next.set('saved', 'true');
+                  setSearchParams(next);
+                }}
+              >
+                <Heart
+                  size={13}
+                  fill={showingSaved ? 'currentColor' : 'none'}
+                  style={{ display: 'inline', marginInlineEnd: 5, verticalAlign: -2 }}
+                  aria-hidden="true"
+                />
+                Saved ({savedCount})
+              </button>
             </div>
             <span className="tabular">
               {loading ? 'Loading listings…' : `${pagination.total} properties found`}
@@ -224,18 +254,19 @@ export default function ListingsPage({ onSelectProperty, onOpenInquiry }) {
             </div>
           ) : error ? (
             <div className="empty-state" role="status">
-              <Database size={32} color="#b46532" style={{ marginInline: 'auto', marginBlockEnd: '0.75rem' }} aria-hidden="true" />
               <h3>Unable to fetch properties</h3>
               <p style={{ maxInlineSize: '36rem', marginInline: 'auto' }}>{error}</p>
             </div>
           ) : items.length === 0 ? (
             <div className="empty-state">
-              <h3>No properties match your filters</h3>
+              <h3>{showingSaved ? 'No saved properties yet' : 'No properties match your filters'}</h3>
               <p style={{ marginBlockEnd: '1.1rem' }}>
-                Try broadening your city, property type, or search keywords.
+                {showingSaved
+                  ? 'Tap the heart icon on any listing to shortlist properties here.'
+                  : 'Try broadening your city, property type, or search keywords.'}
               </p>
               <button type="button" className="btn btn--outline" onClick={handleReset}>
-                Reset Filters
+                {showingSaved ? 'Browse All Listings' : 'Reset Filters'}
               </button>
             </div>
           ) : (
